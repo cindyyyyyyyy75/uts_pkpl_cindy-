@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Software Test Plan — Sistem Reservasi Klinik Online</title>
+  <style>
+    :root{
+      --bg:#071022;
+      --card:#0f1724;
+      --muted:#94a3b8;
+      --accent:#60a5fa; /* blue */
+      --accent2:#34d399; /* green */
+      --glass: rgba(255,255,255,0.04);
+      --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#041027 0%, #071022 60%);color:#e6eef8}
+    .container{max-width:1100px;margin:36px auto;padding:28px}
+
+    header{display:flex;gap:20px;align-items:center}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(8,12,20,0.6)}
+    .logo svg{filter:drop-shadow(0 6px 20px rgba(52,211,153,0.12))}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:22px;margin-top:20px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:var(--radius);padding:18px;box-shadow:0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.02)}
+    .card h2{margin-top:0;margin-bottom:8px}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* left main */
+    .section{margin-top:14px}
+    .kpi-row{display:flex;gap:12px}
+    .kpi{flex:1;padding:12px;border-radius:12px;background:var(--glass);text-align:center}
+    .kpi small{display:block;color:var(--muted)}
+    .kpi strong{display:block;font-size:18px;margin-top:6px}
+
+    /* test case table */
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left;font-size:14px}
+    th{font-size:13px;color:var(--muted);font-weight:600}
+
+    /* right sidebar */
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:13px;margin-right:8px}
+
+    /* controls */
+    .controls{display:flex;gap:10px;align-items:center;margin-top:8px}
+    .btn{background:linear-gradient(90deg,var(--accent),#7dd3fc);border:none;color:#012241;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--accent)}
+
+    /* collapsible */
+    details{background:transparent;border-radius:10px;padding:8px}
+    summary{cursor:pointer;font-weight:600}
+
+    /* responsive */
+    @media (max-width:980px){.grid{grid-template-columns:1fr}.container{padding:18px}}
+
+    /* small visual flourish */
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02)}
+    .trace{font-size:13px;color:var(--muted)}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 11c0-4 4-8 8-8s8 4 8 8" stroke="white" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="14" r="3" fill="white" fill-opacity="0.96"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Software Test Plan</h1>
+          <p class="lead">Sistem Reservasi Klinik Online — Rencana & Strategi Pengujian</p>
+        </div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div class="badge"><strong>Versi</strong><span class="pill">v1.0</span></div>
+        <div class="trace" style="margin-top:6px">Dibuat: <strong>28 Nov 2025</strong> • Penanggung jawab: QA Lead</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="card">
+        <h2>Ringkasan Proyek</h2>
+        <p class="muted">Tujuan dokumen ini adalah merinci strategi pengujian untuk memastikan kualitas fungsional dan non-fungsional Sistem Reservasi Klinik Online. Dokumen ini mencakup cakupan, pendekatan pengujian, jenis-jenis pengujian, peran, metrik, dan contoh skenario uji.</p>
+
+        <div class="section">
+          <h3>Scope & Fokus</h3>
+          <ul class="muted">
+            <li>Pendaftaran pasien, autentikasi & otorisasi</li>
+            <li>Pemilihan dokter & manajemen jadwal</li>
+            <li>Pembayaran (opsional) & notifikasi</li>
+            <li>Dashboard admin & laporan</li>
+            <li>Non-functional: Security, Performance, Usability, Reliability</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>Strategi Pengujian (High-level)</h3>
+          <div class="kpi-row">
+            <div class="kpi"><small>Unit Tests</small><strong>Developer</strong></div>
+            <div class="kpi"><small>Integration Tests</small><strong>CI / QA</strong></div>
+            <div class="kpi"><small>Security</small><strong>OWASP + SAST</strong></div>
+            <div class="kpi"><small>Load</small><strong>Stress & Load</strong></div>
+          </div>
+
+          <details class="section"><summary>Detail Strategi</summary>
+            <p class="muted">Unit testing: Fokus pada logika bisnis (validasi jadwal, konflik waktu). Integration testing: API, database, notifikasi. Security testing: SAST, dependency scan, pen-testing fokus data pasien. Performance: skenario puncak (concurrent booking) dan latensi endpoint kritis.</p>
+          </details>
+        </div>
+
+        <div class="section">
+          <h3>Jenis Pengujian</h3>
+          <ul class="muted">
+            <li><strong>Unit Testing</strong> — coverage minimal 70% untuk modul kritis.</li>
+            <li><strong>Integration Testing</strong> — integrasi API, DB, layanan pihak ketiga.</li>
+            <li><strong>End-to-End (E2E)</strong> — alur reservasi dari pasien hingga konfirmasi.</li>
+            <li><strong>Security Testing</strong> — review OWASP Top 10, SAST, dependency checks.</li>
+            <li><strong>Load / Stress</strong> — beban 5x normal untuk endpoint booking.</li>
+            <li><strong>Usability Testing</strong> — 5-8 pengguna untuk uji kegunaan awal.</li>
+            <li><strong>Regression</strong> — menjalankan suite otomatis sebelum release.</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>Tools & Environment</h3>
+          <ul class="muted">
+            <li>Unit: Jest / Mocha (JS) atau PyTest (Python)</li>
+            <li>Integration / E2E: Cypress / Playwright</li>
+            <li>CI: GitHub Actions / GitLab CI</li>
+            <li>Security: Snyk / OWASP ZAP / SonarQube</li>
+            <li>Load: k6 / JMeter</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>Contoh Test Case (Singkat)</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Fitur</th><th>Langkah</th><th>Ekspektasi</th><th>Prioritas</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>TC-001</td><td>Registrasi Pasien</td><td>Isi form -> submit -> terima email verifikasi</td><td>Akun dibuat & email terkirim</td><td>Tinggi</td></tr>
+              <tr><td>TC-012</td><td>Booking Janji</td><td>Pilih dokter, pilih slot, konfirmasi</td><td>Slot terblokir & notifikasi dikirim</td><td>Tinggi</td></tr>
+              <tr><td>TC-021</td><td>Penjadwalan Konflik</td><td>Booking bersamaan pada slot sama</td><td>Satu user menang; lainnya mendapat pesan error</td><td>Medium</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section">
+          <h3>Entry & Exit Criteria</h3>
+          <p class="muted"><strong>Entry:</strong> Build stabil, environment terkonfigurasi, dependensi lulus scan keamanan awal. <strong>Exit:</strong> Semua critical defects ditutup, regression pass, metrik performa terpenuhi.</p>
+        </div>
+
+        <div class="section">
+          <h3>Quality Metrics</h3>
+          <ul class="muted">
+            <li>Code coverage (unit): target >= 70%</li>
+            <li>Defect density</li>
+            <li>Mean time to recovery (MTTR)</li>
+            <li>Usability score (SUS > 75)</li>
+            <li>Uptime target: 99%+</li>
+          </ul>
+        </div>
+
+      </main>
+
+      <aside class="card">
+        <h2>Ringkasan Cepat</h2>
+        <p class="muted">Dokumen ini membantu tim QA & developer menjalankan pengujian yang konsisten dan terukur.</p>
+
+        <div style="margin-top:12px">
+          <div class="muted">Peran & Tanggung Jawab</div>
+          <ul class="muted">
+            <li>QA Lead — pemilik test plan</li>
+            <li>Developer — unit test & perbaikan bug</li>
+            <li>Security Engineer — review & pentest</li>
+            <li>Product Owner — sign-off release</li>
+          </ul>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="muted">Risiko Utama</div>
+          <ol class="muted">
+            <li>Data breach (tinggi)</li>
+            <li>Concurrency pada booking (sedang)</li>
+            <li>Integrasi notifikasi gagal (rendah)</li>
+          </ol>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="muted">Kontrol Rilis</div>
+          <ul class="muted">
+            <li>Release hanya setelah regression pass</li>
+            <li>Feature toggle untuk rollout bertahap</li>
+            <li>Backup & rollback plan tersedia</li>
+          </ul>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="downloadBtn">Download HTML</button>
+          <button class="btn ghost" id="printBtn">Print / Export PDF</button>
+        </div>
+
+        <details style="margin-top:12px"><summary>Kontak QA</summary>
+          <div class="muted">QA Lead: cindy / email: cindystg@gmail.com
+        </details>
+
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Download the current HTML as a file
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Software-Test-Plan_Sistem-Reservasi-Klinik.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('printBtn').addEventListener('click', ()=>{
+      window.print();
+    });
+  </script>
+</body>
+</html>

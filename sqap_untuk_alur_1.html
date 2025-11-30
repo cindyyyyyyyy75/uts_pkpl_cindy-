@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SQAP - Sistem Reservasi Klinik Online</title>
+  <style>
+    :root{
+      --bg:#f6f8fb; --card:#ffffff; --accent:#0f172a; --muted:#6b7280;
+      --primary:#0ea5a2; --accent-2:#0369a1;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#eef2f7);color:var(--accent);}
+    .wrap{max-width:980px;margin:32px auto;padding:28px;box-shadow:0 8px 30px rgba(2,6,23,0.08);background:var(--card);border-radius:12px}
+    header{display:flex;justify-content:space-between;align-items:center}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+    .meta{display:flex;gap:12px;align-items:center}
+    .btn{background:var(--primary);color:white;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .btn.secondary{background:transparent;color:var(--accent);border:1px solid #e6eef2}
+    .section{margin-top:20px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.9),#fff);padding:16px;border-radius:10px;border:1px solid #eef2f7}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{padding:10px;border-bottom:1px solid #f1f5f9;text-align:left}
+    th{background:#fbfdfe;font-weight:700}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:26px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+
+    /* print styles */
+    @media print{
+      body{background:white}
+      .no-print{display:none !important}
+      .wrap{box-shadow:none;margin:0;border-radius:0}
+      th,td{font-size:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="sqap-doc">
+    <header>
+      <div>
+        <h1>Software Quality Assurance Plan (SQAP)</h1>
+        <p class="lead">Sistem Reservasi Klinik Online — Dokumen SQAP</p>
+        <p class="small">Nama Klinik: <strong>Contoh Klinik Sehat</strong> &middot; Versi: <strong>1.0</strong></p>
+      </div>
+      <div class="meta no-print">
+        <button class="btn" id="printBtn" title="Cetak / Simpan sebagai PDF">Cetak / Simpan (Print)</button>
+        <button class="btn secondary" id="downloadBtn" title="Simpan sebagai PDF melalui dialog print">Download (via Print)</button>
+      </div>
+    </header>
+
+    <section class="section card">
+      <h3>1. Ringkasan</h3>
+      <p class="small">Dokumen ini mendefinisikan sasaran kualitas, ukuran kualitas, strategi verifikasi, dan tanggung jawab untuk memastikan Sistem Reservasi Klinik Online memenuhi kebutuhan kualitas yang ditetapkan.</p>
+    </section>
+
+    <section class="section card">
+      <h3>2. Sasaran Kualitas (Quality Goals)</h3>
+      <p class="small">Pilih <strong>satu</strong> sasaran kualitas paling penting untuk difokuskan dalam dokumentasi ini:</p>
+      <div style="margin-top:8px;">
+        <!-- User previously asked to select one — we'll highlight Keamanan data pasien as the recommended single most important -->
+        <p><strong>Rekomendasi utama:</strong> <em>Keamanan data pasien</em> — menjamin kerahasiaan, integritas, dan ketersediaan data pasien.</p>
+
+        <table>
+          <thead>
+            <tr><th>Sasaran</th><th>Deskripsi singkat</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Keamanan data pasien</td><td>Kerahasiaan, akses terkontrol, enkripsi data sensitif, dan pencatatan akses (audit log).</td></tr>
+            <tr><td>Akurasi jadwal</td><td>Waktu janji bertemu yang tersimpan harus tepat dan konsisten antara pasien, dokter, dan admin.</td></tr>
+            <tr><td>Performa (Respons cepat)</td><td>Waktu muat antarmuka < 2 detik pada koneksi normal; operasi reservasi < 1 detik pada backend.</td></tr>
+            <tr><td>Usability (Tampilan mudah)</td><td>Antarmuka harus mudah dipahami; pengguna dapat menyelesaikan reservasi dalam <= 5 langkah.</td></tr>
+            <tr><td>Reliabilitas (Minim downtime)</td><td>Tersedia 99.5% uptime; pemulihan bencana teruji.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section card">
+      <h3>3. Metode Pengukuran (Quality Metrics)</h3>
+      <div class="two-col">
+        <div>
+          <h4>Metric utama (untuk Keamanan data pasien)</h4>
+          <ul class="small">
+            <li>Jumlah insiden keamanan per kuartal &lt; 1</li>
+            <li>Persentase API yang terlindungi oleh otentikasi &amp; otorisasi = 100%</li>
+            <li>Waktu deteksi dan respons insiden &lt; 72 jam</li>
+            <li>Persentase data sensitif yang dienkripsi (transit &amp; at-rest) = 100%</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Metric pendukung</h4>
+          <ul class="small">
+            <li>Task completion rate (reservasi berhasil) &gt; 98%</li>
+            <li>Average page load &lt; 2 detik</li>
+            <li>Uptime &gt; 99.5%</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section card">
+      <h3>4. Strategi Verifikasi & Validasi</h3>
+      <p class="small">Langkah-langkah untuk memastikan sasaran kualitas (fokus: Keamanan):</p>
+      <ol class="small">
+        <li>Review desain keamanan dan threat modelling pada fase desain.</li>
+        <li>Pengujian penetrasi berkala (internal/eksternal) minimal 1x per tahun.</li>
+        <li>Static Code Analysis dan dependency scanning pada setiap rilis.</li>
+        <li>Enkripsi end-to-end pada data sensitif; simpan kunci dalam HSM atau KMS terkelola.</li>
+        <li>Audit log terpusat dan mekanisme alert untuk aktivitas mencurigakan.</li>
+      </ol>
+    </section>
+
+    <section class="section card">
+      <h3>5. Peran dan Tanggung Jawab</h3>
+      <table>
+        <thead><tr><th>Peran</th><th>Tanggung Jawab</th></tr></thead>
+        <tbody>
+          <tr><td>Manajer Proyek</td><td>Menetapkan target kualitas, memastikan anggaran untuk pengujian keamanan.</td></tr>
+          <tr><td>Tim Dev</td><td>Mengimplementasikan kontrol keamanan, memperbaiki temuan SCA/pen-test.</td></tr>
+          <tr><td>Tim QA / SQA</td><td>Menjalankan pengujian, mengawasi metrik kualitas, melaporkan KPI.</td></tr>
+          <tr><td>Admin Infrastruktur</td><td>Menjaga ketersediaan, konfigurasi backup, patching sistem.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section card">
+      <h3>6. Dokumen Pendukung</h3>
+      <ul class="small">
+        <li>Security Policy &amp; Access Control Policy</li>
+        <li>Data Classification &amp; Handling Procedures</li>
+        <li>Backup &amp; Disaster Recovery Plan</li>
+        <li>Test Plan (Pengujian Fungsional &amp; Non-fungsional)</li>
+        <li>Audit &amp; Penetration Test Report</li>
+      </ul>
+    </section>
+
+    <section class="section card">
+      <h3>7. Riwayat Revisi</h3>
+      <table>
+        <thead><tr><th>Tanggal</th><th>Versi</th><th>Perubahan</th></tr></thead>
+        <tbody>
+          <tr><td>2025-11-28</td><td>1.0</td><td>Pembuatan dokumen awal - fokus Keamanan data pasien</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <div class="small">Dibuat oleh: Tim Pengembangan Sistem Reservasi Klinik Online</div>
+      <div class="small">Catatan: Gunakan tombol "Cetak" untuk menyimpan sebagai PDF.</div>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('printBtn').addEventListener('click', function(){
+      // hide buttons briefly so they don't appear in print preview (media print rule exists too)
+      window.print();
+    });
+    document.getElementById('downloadBtn').addEventListener('click', function(){
+      window.print();
+    });
+  </script>
+</body>
+</html>

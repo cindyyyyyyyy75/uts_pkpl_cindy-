@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi  V&V Reservasi Klinik Online</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f1724, #1a1a2e);
+    color: #e0e0e0;
+    padding: 20px;
+  }
+  h1 { text-align: center; color: #4ade80; margin-bottom: 30px; }
+  .container {
+    max-width: 700px; 
+    margin: 0 auto; 
+    background: #11203c; 
+    padding: 25px; 
+    border-radius: 15px; 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  label { display: block; margin-top: 15px; font-weight: bold; }
+  input, select { width: 100%; padding: 10px; margin-top: 5px; border-radius: 8px; border: 1px solid #ccc; }
+  button { margin-top: 20px; padding: 12px 20px; border: none; border-radius: 10px; background-color: #4ade80; color: #000; cursor: pointer; font-weight: bold; }
+  button:hover { background-color: #22c55e; }
+  .log { margin-top: 25px; background: #0f1724; padding: 20px; border-radius: 10px; max-height: 300px; overflow-y: auto; font-size: 0.95rem; line-height: 1.5; }
+  .success { color: #4ade80; font-weight: bold; }
+  .error { color: #f87171; font-weight: bold; }
+  .info { color: #60a5fa; font-weight: bold; }
+  .warning { color: #facc15; font-weight: bold; }
+  .step { margin-bottom: 10px; padding-left: 10px; border-left: 3px solid #4ade80; }
+</style>
+</head>
+<body>
+
+<h1>SIMULASI V&V RESERVASI KLINIK ONLINE</h1>
+
+<div class="container">
+  <label for="nama">Nama Pasien:</label>
+  <input type="text" id="nama" placeholder="Masukkan nama pasien">
+
+  <label for="tanggal">Tanggal Reservasi:</label>
+  <input type="date" id="tanggal">
+
+  <label for="jam">Jam Reservasi:</label>
+  <select id="jam">
+    <option value="">Pilih jam</option>
+    <option value="08:00">08:00</option>
+    <option value="09:00">09:00</option>
+    <option value="10:00">10:00</option>
+  </select>
+
+  <button onclick="verifikasiValidasi()">Jalankan Simulasi V&V</button>
+  <button onclick="resetForm()">Reset Simulasi</button>
+
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+const existingReservations = [
+  { nama: 'Budi', tanggal: '2025-12-01', jam: '08:00' },
+  { nama: 'Siti', tanggal: '2025-12-01', jam: '09:00' }
+];
+
+function verifikasiValidasi() {
+  const log = document.getElementById('log');
+  log.innerHTML = ''; // reset log
+
+  const nama = document.getElementById('nama').value.trim();
+  const tanggal = document.getElementById('tanggal').value;
+  const jam = document.getElementById('jam').value;
+
+  addLog('Mulai Proses Verifikasi & Validasi...', 'info');
+
+  // --- Langkah 1: Verifikasi Requirement ---
+  addLog('1. Verifikasi Requirement - Memeriksa input pasien...', 'info');
+
+  let valid = true;
+
+  if (!nama) {
+    addLog('✖ Nama pasien wajib diisi.', 'error');
+    valid = false;
+  } else if (/[^a-zA-Z\s]/.test(nama)) {
+    addLog('✖ Nama hanya boleh mengandung huruf dan spasi.', 'error');
+    valid = false;
+  } else {
+    addLog(`✔ Nama pasien valid: ${nama}`, 'success');
+  }
+
+  if (!tanggal) {
+    addLog('✖ Tanggal reservasi wajib diisi.', 'error');
+    valid = false;
+  } else if (new Date(tanggal) < new Date().setHours(0,0,0,0)) {
+    addLog('✖ Tanggal tidak boleh di masa lalu.', 'error');
+    valid = false;
+  } else {
+    addLog(`✔ Tanggal valid: ${tanggal}`, 'success');
+  }
+
+  if (!jam) {
+    addLog('✖ Jam reservasi wajib dipilih.', 'error');
+    valid = false;
+  } else {
+    addLog(`✔ Jam valid: ${jam}`, 'success');
+  }
+
+  // --- Langkah 2: Cek Duplikasi Reservasi ---
+  addLog('2. Pengecekan Duplikasi Reservasi...', 'info');
+  const duplicate = existingReservations.find(r => r.tanggal === tanggal && r.jam === jam);
+  if (duplicate) {
+    addLog(`✖ Jam ${jam} pada tanggal ${tanggal} sudah dipesan oleh ${duplicate.nama}.`, 'error');
+    valid = false;
+  } else {
+    addLog(`✔ Tidak ada duplikasi. Jam ${jam} tersedia.`, 'success');
+  }
+
+  // --- Langkah 3: Validasi Sistem ---
+  addLog('3. Validasi Sistem - Simulasi penyimpanan data...', 'info');
+  if (valid) {
+    addLog('✔ Semua input valid. Data reservasi berhasil disimpan.', 'success');
+    addLog('✔ Sistem sesuai requirement dan bebas dari cacat utama!', 'success');
+    existingReservations.push({ nama, tanggal, jam });
+  } else {
+    addLog('✖ Simulasi gagal karena input tidak valid.', 'error');
+  }
+
+  // --- Ringkasan ---
+  addLog('=== Ringkasan V&V ===', 'info');
+  addLog(`Nama: ${nama || '-'}`, 'info');
+  addLog(`Tanggal: ${tanggal || '-'}`, 'info');
+  addLog(`Jam: ${jam || '-'}`, 'info');
+  addLog(`Status: ${valid ? 'LULUS' : 'GAGAL'}`, valid ? 'success' : 'error');
+}
+
+function addLog(message, type='info') {
+  const log = document.getElementById('log');
+  const p = document.createElement('p');
+  p.className = type + ' step';
+  p.innerText = message;
+  log.appendChild(p);
+  log.scrollTop = log.scrollHeight;
+}
+
+function resetForm() {
+  document.getElementById('nama').value = '';
+  document.getElementById('tanggal').value = '';
+  document.getElementById('jam').value = '';
+  document.getElementById('log').innerHTML = '';
+  addLog('Simulasi direset. Silakan masukkan data baru.', 'info');
+}
+</script>
+
+</body>
+</html>

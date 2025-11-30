@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Pengujian Sistem</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to bottom right, #e0f7fa, #80deea);
+    margin: 0; padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #004d61;
+    text-shadow: 1px 1px 2px #b2ebf2;
+    margin-bottom: 30px;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 5px;
+  }
+
+  .tab {
+    padding: 12px 25px;
+    background: #007c91;
+    color: white;
+    cursor: pointer;
+    border-radius: 10px 10px 0 0;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    font-weight: 600;
+  }
+
+  .tab:hover {
+    background: #0093b0;
+  }
+
+  .tab.active {
+    background: #00acc1;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 8px rgba(0,0,0,0.25);
+  }
+
+  .tab-content {
+    display: none;
+    max-width: 500px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 0 15px 15px 15px;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+    background: white;
+    transition: all 0.4s ease;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 500;
+    color: #004d61;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #b2ebf2;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #00acc1;
+    box-shadow: 0 0 5px #00acc1;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    border-radius: 10px;
+    border: none;
+    background: #00acc1;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  }
+
+  button:hover {
+    background: #00bcd4;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0,0,0,0.25);
+  }
+
+  .output {
+    margin-top: 20px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #e0f7fa;
+    color: #004d61;
+    font-weight: bold;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+</style>
+</head>
+<body>
+
+<h1>Simulasi Pengujian Sistem</h1>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('unit')">Unit Test</div>
+  <div class="tab" onclick="showTab('integration')">Integration Test</div>
+  <div class="tab" onclick="showTab('functional')">Functional Test</div>
+</div>
+
+<!-- Unit Test -->
+<div id="unit" class="tab-content active">
+  <h2>Unit Test</h2>
+  <p>Tujuan: Cek fungsi menghitung total biaya.</p>
+  <label>Biaya:</label>
+  <input type="number" id="unitInput" placeholder="Contoh: 100000">
+  <label>Persentase Pajak (%):</label>
+  <input type="number" id="unitTax" placeholder="Contoh: 10">
+  <button onclick="runUnitTest()">Jalankan Unit Test</button>
+  <div class="output" id="unitOutput"></div>
+</div>
+
+<!-- Integration Test -->
+<div id="integration" class="tab-content">
+  <h2>Integration Test</h2>
+  <p>Tujuan: Simulasi integrasi login & notifikasi email.</p>
+  <label>Nama pengguna:</label>
+  <input type="text" id="intUser" placeholder="Misal: cindy123">
+  <label>Email pengguna:</label>
+  <input type="email" id="intEmail" placeholder="Misal: cindy@mail.com">
+  <button onclick="runIntegrationTest()">Jalankan Integration Test</button>
+  <div class="output" id="intOutput"></div>
+</div>
+
+<!-- Functional Test -->
+<div id="functional" class="tab-content">
+  <h2>Functional Test</h2>
+  <p>Tujuan: Simulasi fitur menghitung promo.</p>
+  <label>Total biaya:</label>
+  <input type="number" id="funcPrice" placeholder="Contoh: 200000">
+  <label>Persentase diskon (%):</label>
+  <input type="number" id="funcDiscount" placeholder="Contoh: 15">
+  <button onclick="runFunctionalTest()">Jalankan Functional Test</button>
+  <div class="output" id="funcOutput"></div>
+</div>
+
+<script>
+function showTab(tabName) {
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  document.getElementById(tabName).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[onclick="showTab('${tabName}')"]`).classList.add('active');
+}
+
+// Unit Test Function
+function runUnitTest() {
+  const biaya = parseFloat(document.getElementById('unitInput').value);
+  const pajak = parseFloat(document.getElementById('unitTax').value);
+  if (isNaN(biaya) || isNaN(pajak)) {
+    document.getElementById('unitOutput').innerText = "Masukkan nilai biaya dan pajak yang valid!";
+    return;
+  }
+  const total = biaya + (biaya * pajak / 100);
+  document.getElementById('unitOutput').innerText = "Expected Output: Total biaya = " + total.toLocaleString();
+}
+
+// Integration Test Function
+function runIntegrationTest() {
+  const user = document.getElementById('intUser').value;
+  const email = document.getElementById('intEmail').value;
+  if (!user || !email) {
+    document.getElementById('intOutput').innerText = "Masukkan nama pengguna dan email!";
+    return;
+  }
+  document.getElementById('intOutput').innerText = `Expected Output: User "${user}" berhasil login dan notifikasi dikirim ke "${email}"`;
+}
+
+// Functional Test Function
+function runFunctionalTest() {
+  const price = parseFloat(document.getElementById('funcPrice').value);
+  const discount = parseFloat(document.getElementById('funcDiscount').value);
+  if (isNaN(price) || isNaN(discount)) {
+    document.getElementById('funcOutput').innerText = "Masukkan harga dan diskon yang valid!";
+    return;
+  }
+  const finalPrice = price - (price * discount / 100);
+  document.getElementById('funcOutput').innerText = `Expected Output: Harga setelah diskon = ${finalPrice.toLocaleString()}`;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Diagram Pendukung V&V — Sistem Reservasi Klinik Online</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#11203c;
+      --accent:#4ade80;
+      --accent2:#60a5fa;
+      --accent3:#f472b6;
+      --muted:#cbd5e1;
+      --glass:rgba(255,255,255,0.06);
+}
+html,body{
+      height:100%;
+      margin:0;
+      font-family:Inter,ui-sans-serif,Segoe UI,Roboto;
+      color:#e9f2ff;
+      background:radial-gradient(circle at top,#1e3a8a 0%, #111827 60%, #0f172a 100%);
+}
+
+    .container{
+      max-width:1100px;margin:28px auto;padding:28px;border-radius:14px;
+      background:linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03));
+      border:1px solid rgba(255,255,255,0.08);
+      box-shadow:0 12px 40px rgba(0,0,0,0.55);
+      backdrop-filter:blur(8px);
+    }
+    h1{margin:0 0 10px;font-size:26px;color:#93c5fd;text-shadow:0 0 12px rgba(147,197,253,0.4)}
+    p.lead{color:#cbd5e1;margin-bottom:20px;font-size:15px}
+
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:22px}
+
+    .card{
+      background:linear-gradient(160deg,#1e293b,#0f172a);
+      padding:20px;border-radius:14px;
+      border:1px solid rgba(255,255,255,0.07);
+      box-shadow:0 10px 25px rgba(0,0,0,0.45);
+    }
+    .card h3{margin:0 0 12px;font-size:18px;color:#4ade80;text-shadow:0 0 10px rgba(74,222,128,0.4)}
+
+    .flow-wrap{
+      background:linear-gradient(145deg,#0f172a,#1e293b);
+      padding:16px;border-radius:12px;
+      border:1px solid rgba(255,255,255,0.05);
+      box-shadow:0 6px 24px rgba(0,0,0,0.4);
+    }
+
+    .diagram-container { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .test-box {
+    background: #08a5d45d;
+    border-radius: 12px;
+    padding: 15px 20px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    width: 300px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .test-box:hover { transform: scale(1.05); }
+  .details {
+    display: none;
+    margin-top: 10px;
+    text-align: left;
+    background: #0895c05d;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .arrow {
+    font-size: 24px;
+    color: #4ade80;
+    text-align: center;   /* pastikan di tengah horizontal */
+    margin: 0;  
+  }
+  
+
+    svg text{font-weight:500;text-shadow:0 0 6px rgba(0,0,0,0.7)}
+
+    .legend span{font-size:13px;color:#e2e8f0;font-weight:500}
+    .chip{width:14px;height:14px;border-radius:4px}
+    .chip.proc{background:#4ade80}
+    .chip.data{background:#60a5fa}
+    .chip.sec{background:#f472b6}
+
+    details{background:var(--glass);padding:12px;border-radius:10px;
+      border:1px solid rgba(255,255,255,0.08);margin-bottom:12px;
+      transition:0.3s ease}
+    details:hover{background:rgba(255,255,255,0.12)}
+    summary{cursor:pointer;font-weight:600;color:#93c5fd;font-size:15px}
+
+    table{width:100%;border-collapse:collapse;margin-top:10px;color:#e2e8f0}
+    th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px}
+    th{background:rgba(255,255,255,0.08);color:#bae6fd;font-weight:700}
+
+    .badge{padding:6px 10px;border-radius:999px;background:#1e3a8a;color:#bfdbfe}
+
+    .tests{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+
+    footer{margin-top:20px;color:#cbd5e1;font-size:13px;text-align:center}
+
+    @media(max-width:980px){.grid{grid-template-columns:1fr}.tests{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>SIMULASI SISTEM RESERVASI KLINIK ONLINE </h1>
+    <p class="lead">Sistem: pasien mendaftar, memilih dokter, menentukan jadwal; admin mengelola jadwal &amp; konfirmasi. Fokus pada SQA (Verifikasi &amp; Validasi), proses V&amp;V di SDLC, dan rancangan rencana pengujian.</p>
+          
+        <div class="card">
+          <h3>1. Alur SQA (Software Quality Assurance) </h3>
+          <!-- FLOWCHART SQA BARU -->
+<div class="flow-wrap">
+<svg viewBox="0 0 1100 420" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="6" stdDeviation="14" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- Marker Panah -->
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto">
+      <path d="M0 0 L12 6 L0 12 z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+
+  <!-- ==== BOX TEMPLATE ==== -->
+  <!-- Setiap box: 260x100, radius larger, ada ikon + mini box Dokumentasi -->
+
+  <!-- BOX 1 -->
+<g filter="url(#shadow)">
+  <rect x="40" y="20" width="260" height="110" rx="18" fill="#042f3a" stroke="#40ffa3" stroke-width="1.8"/>
+  <text x="170" y="60" font-size="20" fill="#bfffe3" text-anchor="middle">🎯 Sasaran Kualitas</text>
+
+  <a onclick="goToSQA1()" style="cursor:pointer;">
+  <rect x="120" y="78" width="140" height="32" rx="8" fill="#0a3f4a" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="190" y="100" font-size="13" fill="#bfffe3" text-anchor="middle">Dokumentasi</text>
+</a>
+<script>
+function goToSQA1() {
+    window.location.href = "sqap_untuk_alur_1.html";
+}
+</script>
+</g>
+
+
+  <!-- BOX 2 -->
+  <g filter="url(#shadow)">
+    <rect x="330" y="20" width="260" height="110" rx="18" fill="#052f44" stroke="#40ffa3" stroke-width="1.8"/>
+    <text x="460" y="60" font-size="20" fill="#bfffe3" text-anchor="middle">🛠️ Strategi Kontrol</text>
+
+    <a onclick="goToSQA2()" style="cursor:pointer;">
+    <rect x="410" y="78" width="140" height="32" rx="8" fill="#0a3f4a" stroke="#6ee7b7" stroke-width="1"/>
+    <text x="480" y="100" font-size="13" fill="#bfffe3" text-anchor="middle">Dokumentasi</text>
+    </a>
+    <script>
+function goToSQA2() {
+    window.location.href = "test_plan_alur_2.html";
+}
+</script>
+  </g>
+
+  <!-- BOX 3 -->
+  <g filter="url(#shadow)">
+    <rect x="620" y="20" width="260" height="110" rx="18" fill="#062b3f" stroke="#40ffa3" stroke-width="1.8"/>
+    <text x="750" y="60" font-size="20" fill="#bfffe3" text-anchor="middle">📘 Standar Dev</text>
+
+    <a onclick="goToSQA3()" style="cursor:pointer;">
+    <rect x="700" y="78" width="140" height="32" rx="8" fill="#0a3f4a" stroke="#6ee7b7" stroke-width="1"/>
+    <text x="770" y="100" font-size="13" fill="#bfffe3" text-anchor="middle">Dokumentasi</text>
+    </a>
+    <script>
+function goToSQA3() {
+    window.location.href = "sdsd_plan_3.html";
+}
+</script>
+  </g>
+
+  <!-- BOX 4 -->
+  <g filter="url(#shadow)">
+    <rect x="620" y="160" width="260" height="110" rx="18" fill="#032b38" stroke="#40ffa3" stroke-width="1.8"/>
+    <text x="750" y="200" font-size="20" fill="#bfffe3" text-anchor="middle">🔍 Prosedur Audit</text>
+    
+    <a onclick="goToSQA4()" style="cursor:pointer;">
+    <rect x="700" y="218" width="140" height="32" rx="8" fill="#0a3f4a" stroke="#6ee7b7" stroke-width="1"/>
+    <text x="770" y="240" font-size="13" fill="#bfffe3" text-anchor="middle">Dokumentasi</text>
+  </a>
+    <script>
+function goToSQA4() {
+    window.location.href = "adcd_plan_4.html";
+}
+</script>
+</g>
+
+  <!-- ====== ARROWS ====== -->
+  <g stroke="#4ade80" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <path d="M300 75 L330 75"/>
+    <path d="M590 75 L620 75"/>
+    <path d="M750 130 L750 160"/>
+  </g>
+
+</svg>
+<div id="content-area">
+  <iframe id="frameSQA" src="" 
+          style="width:100%; height:600px; border:none; display:none;">
+  </iframe>
+  <div style="
+  background:#0a2430;
+  color:#f1f7f4;
+  padding:10px 18px;
+  border-left:4px solid #23f690;
+  border-radius:8px;
+  margin-bottom:12px;
+  font-size:14px;
+  max-width:850px;
+">
+  Note : Diagram ini menunjukkan alur SQA dari penetapan sasaran kualitas hingga prosedur audit. 
+  Ikuti arah panah dan klik ‘Dokumentasi’ untuk melihat detail setiap tahap.
+</div>
+</div>
+
+</div>
+
+        <div class="card" style="margin-top:10px">
+  <h3>2. Simulasi Validasi &amp; Verifikasi</h3>
+    <p>
+      Menampilkan simulasi <strong>Verifikasi & Validasi (V&V)</strong> untuk sistem reservasi klinik online. 
+      Tujuannya adalah untuk memastikan sistem berjalan sesuai dengan <em>requirement</em> yang ditetapkan dan bebas dari cacat utama.
+    </p>
+    <p>
+      Dengan simulasi ini, pengguna dapat memeriksa validitas input pasien, tanggal, dan jam reservasi, 
+      serta melihat apakah sistem menyimpan data dengan benar dan aman. Ikuti langkah-langkah yang ditampilkan, 
+      klik tombol “Mulai Simulasi”, dan amati hasil verifikasi dan validasi secara real-time.
+    </p>
+    <div style="
+    display:inline-block;
+    margin-top:10px;
+    padding:10px 20px;
+    background:#4ade80;
+    color:#000;
+    font-weight:600;
+    border-radius:8px;
+    cursor:pointer;
+    text-align:center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition:0.3s;
+  " onclick="window.location.href='cth_simulasi_vv.html'">
+    Mulai Simulasi
+  </div>
+  </div>
+
+
+
+      <aside>
+        <div class="card">
+          <h3>Pengujian Sistem </h3>
+          <p style="text-align:flex-and; color:#4ade80;">Klik setiap kotak untuk melihat detail pengujian</p>
+          <div class="tests">
+            <div>
+              <table>
+                <!-- UNIT TEST -->
+  <div class="test-box" onclick="toggleDetails('unitDetails')">
+    Unit Test: Cek Fungsi Total Biaya
+    <div class="details" id="unitDetails">
+      <strong>Tujuan:</strong> Menguji fungsi menghitung total biaya<br>
+      <strong>Input:</strong> biaya, persentase pajak<br>
+      <strong>Langkah Uji:</strong> Panggil fungsi hitungTotal Biaya (biaya + pajak) dan bandingkan hasil<br>
+      <strong>Expected Output:</strong> Total = biaya + pajak 
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <!-- INTEGRATION TEST -->
+  <div class="test-box" onclick="toggleDetails('intDetails')">
+    Integration Test: Login & Notifikasi Email
+    <div class="details" id="intDetails">
+      <strong>Tujuan:</strong> Memastikan modul login dan pengiriman email bekerja bersama<br>
+      <strong>Input:</strong> nama pengguna, email<br>
+      <strong>Langkah Uji:</strong> kirim email → cek validitas<br>
+      <strong>Expected Output:</strong> Login berhasil & email valid terkirim
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <!-- FUNCTIONAL TEST -->
+  <div class="test-box" onclick="toggleDetails('funcDetails')">
+    Functional Test: Hitung Promo
+    <div class="details" id="funcDetails">
+      <strong>Tujuan:</strong> Memastikan fitur promo bekerja sesuai ketentuan<br>
+      <strong>Input:</strong> Total biaya, promo (%)<br>
+      <strong>Langkah Uji:</strong> Hitung total setelah promo → bandingkan hasil<br>
+      <strong>Expected Output:</strong> Total biaya dikurangi promo
+    </div>
+  </div>
+
+</div>
+
+<div style="
+    display:inline-block;
+    margin-top:10px;
+    padding:10px 20px;
+    background:#4ade80;
+    color:#000;
+    font-weight:600;
+    border-radius:8px;
+    cursor:pointer;
+    text-align:center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition:0.3s;
+  " onclick="window.location.href='pengujian.html'">
+    Mulai Simulasi
+  </div>
+
+<script>
+  function toggleDetails(id) {
+    const el = document.getElementById(id);
+    el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+  }
+</script>

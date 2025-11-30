@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDSD — Sistem Reservasi Klinik Online</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#071022;
+      --card:#0f1724;
+      --glass: rgba(255,255,255,0.04);
+      --accent:#4ade80;
+      --accent-2:#60a5fa;
+      --muted: #94a3b8;
+      --glass-2: rgba(255,255,255,0.03);
+      --radius:16px;
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,'Helvetica Neue',Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#061025 0%, #071827 100%);color:#e6eef8}
+    .container{max-width:1100px;margin:36px auto;padding:28px}
+
+    /* Header */
+    .header{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+    .logo{width:76px;height:76px;border-radius:14px;background:linear-gradient(135deg,var(--accent-2),var(--accent));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(46,125,255,0.12)}
+    .logo svg{width:44px;height:44px}
+    .title{line-height:1}
+    .title h1{margin:0;font-size:20px}
+    .title p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+
+    /* Layout */
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:22px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:var(--radius);padding:18px;backdrop-filter: blur(6px);box-shadow: 0 6px 20px rgba(2,6,23,0.6);border:1px solid var(--glass)}
+
+    /* Sidebar */
+    .toc h3{margin:0 0 12px 0;font-size:13px}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    .search input{flex:1;padding:10px;border-radius:10px;border:none;background:var(--glass-2);color:inherit}
+    .nav{display:flex;flex-direction:column;gap:8px}
+    .nav button{background:transparent;border:none;color:var(--muted);padding:10px;text-align:left;border-radius:10px;cursor:pointer}
+    .nav button.active, .nav button:hover{color:var(--accent);background:linear-gradient(90deg, rgba(74,222,128,0.06), rgba(96,165,250,0.03));}
+
+    /* Content */
+    .content .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .content h2{margin:0 0 8px 0}
+    .badge{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:6px 10px;border-radius:999px;font-weight:600;font-size:12px;color:#072031}
+    .section{margin-bottom:18px}
+    .section p{color:var(--muted);line-height:1.6}
+
+    /* Cards inside content */
+    .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+    .mini{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .mini h4{margin:0 0 6px 0}
+    .pre{background:#020617;padding:12px;border-radius:10px;overflow:auto;border:1px solid rgba(255,255,255,0.03);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;font-size:13px}
+
+    /* Footer actions */
+    .actions{display:flex;gap:8px}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#072031}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:880px){.grid{grid-template-columns:1fr;}.logo{width:56px;height:56px}.container{padding:16px}}
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .kpi{display:flex;gap:12px;align-items:center}
+    .kpi .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+
+    /* Accordion */
+    .accordion{border-radius:12px;overflow:hidden}
+    .acc-item{border-bottom:1px solid rgba(255,255,255,0.02)}
+    .acc-head{display:flex;justify-content:space-between;align-items:center;padding:12px;cursor:pointer}
+    .acc-body{padding:12px;border-top:0;background:transparent}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo" aria-hidden>
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="5" fill="white" opacity="0.08"/><path d="M7 11c1.333-2 4-2 5 0 1-2 3-2 4 0" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg>
+      </div>
+      <div class="title">
+        <h1>SDSD — Sistem Reservasi Klinik Online</h1>
+        <p class="muted">Standar Pengembangan | Template dokumentasi yang rapi dan interaktif</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Sidebar -->
+      <aside class="card toc">
+        <h3>Daftar Isi</h3>
+        <div class="search"><input id="search" placeholder="Cari... (mis. keamanan, Git)"/></div>
+        <nav class="nav" id="tocNav">
+          <button data-target="intro" class="active">1. Pendahuluan</button>
+          <button data-target="sdlc">2. Model Pengembangan (SDLC)</button>
+          <button data-target="coding">3. Standar Coding</button>
+          <button data-target="docs">4. Standar Dokumentasi</button>
+          <button data-target="uiux">5. Standar UI/UX</button>
+          <button data-target="security">6. Standar Keamanan</button>
+          <button data-target="git">7. Version Control (Git)</button>
+          <button data-target="testing">8. Pengujian</button>
+          <button data-target="deploy">9. Deployment</button>
+          <button data-target="maintenance">10. Pemeliharaan</button>
+        </nav>
+        <div style="margin-top:12px" class="kpi">
+          <div>
+            <div class="muted">Versi</div>
+            <div style="font-weight:700">1.0.0</div>
+          </div>
+          <div>
+            <div class="muted">Terakhir diubah</div>
+            <div style="font-weight:700">28 Nov 2025</div>
+          </div>
+        </div>
+        <div style="margin-top:14px" class="actions">
+          <button class="btn primary" id="downloadBtn">Download HTML</button>
+          <button class="btn ghost" id="printBtn">Cetak / Print</button>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="card content" id="mainContent">
+        <div class="meta">
+          <div>
+            <span class="badge">SDSD</span>
+            <div class="muted" style="margin-top:6px;font-size:13px">Sistem Reservasi Klinik Online — Pedoman standar pengembangan</div>
+          </div>
+          <div class="muted">Dokumentasi interaktif yang dapat dibagikan kepada tim</div>
+        </div>
+
+        <section id="intro" class="section">
+          <h2>1. Pendahuluan</h2>
+          <p>Dokumen ini menetapkan standar, kebijakan, dan pedoman yang harus diikuti selama pengembangan <strong>Sistem Reservasi Klinik Online</strong>. Tujuan utama adalah konsistensi, kualitas, dan keamanan sistem sehingga tim dapat bekerja dengan cara yang sama dan benar.</p>
+          <div class="info-grid">
+            <div class="mini">
+              <h4>Tujuan</h4>
+              <p class="muted">Menstandarisasi proses pengembangan, memudahkan pemeliharaan, dan meningkatkan kualitas sistem.</p>
+            </div>
+            <div class="mini">
+              <h4>Ruang Lingkup</h4>
+              <p class="muted">Frontend, backend, database, deployment, pengujian, dan dokumentasi.</p>
+            </div>
+            <div class="mini">
+              <h4>Audience</h4>
+              <p class="muted">Developer, QA, DevOps, dan stakeholder klinik.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sdlc" class="section">
+          <h2>2. Model Pengembangan (Model Kualitas FURPS)</h2>
+          <p>Untuk proyek ini kita menggunakan pendekatan <strong>FURPS</strong> sebagai model penilaian dan panduan kualitas. <em>FURPS</em> membantu tim fokus tidak hanya pada fitur, tetapi juga pada atribut kualitas penting—<strong>Functionality, Usability, Reliability, Performance,</strong> dan <strong>Supportability</strong>—sehingga hasil akhir lebih dapat dipercaya dan mudah dipelihara.</p>
+          <div class="accordion" style="margin-top:10px">
+            <div class="acc-item">
+              <div class="acc-head" data-acc="furps-overview"><strong>Apa itu FURPS?</strong><span class="muted">Klik untuk ringkasan</span></div>
+              <div class="acc-body hidden" id="furps-overview">FURPS adalah model kualitas yang mengkategorikan kebutuhan perangkat lunak ke dalam lima domain: Functionality (fitur & keamanan), Usability (kegunaan & dokumentasi), Reliability (ketersediaan & ketahanan), Performance (waktu respons & kapasitas), dan Supportability (kemudahan pemeliharaan & konfigurasi). Model ini sering diperluas menjadi FURPS+ untuk memasukkan kebutuhan desain, implementasi, dan fisik.</div>
+            </div>
+            <div class="acc-item">
+              <div class="acc-head" data-acc="furps-apply"><strong>Bagaimana mengaplikasikan FURPS pada sistem ini?</strong><span class="muted">Praktik & contoh</span></div>
+              <div class="acc-body hidden" id="furps-apply">
+                <ul>
+                  <li><strong>Functionality:</strong> Identifikasi fitur utama seperti pendaftaran pasien, pemilihan dokter, manajemen jadwal, notifikasi, dan manajemen role. Semua endpoint API didokumentasikan di OpenAPI.</li>
+                  <li><strong>Usability:</strong> Desain antarmuka yang mudah dipahami pasien; sediakan panduan pengguna serta aksesibilitas dasar (kontras warna, label jelas).</li>
+                  <li><strong>Reliability:</strong> Tetapkan target uptime & strategi backup; monitoring dan alert untuk mengantisipasi kegagalan.</li>
+                  <li><strong>Performance:</strong> Target waktu respons API ≤ 300ms untuk operasi kritis; batasi slot/concurrency agar database tidak overload.</li>
+                  <li><strong>Supportability:</strong> Logging terstandar, modul yang mudah diuji, serta dokumentasi arsitektur untuk memudahkan tim pemeliharaan.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="acc-item">
+              <div class="acc-head" data-acc="furps-plus"><strong>FURPS+</strong><span class="muted">Perluasan untuk kebutuhan implementasi</span></div>
+              <div class="acc-body hidden" id="furps-plus">Gunakan FURPS+ untuk menambahkan kebutuhan desain (Design Requirements), implementasi (Implementation Requirements), interface (Interface Requirements), dan kebutuhan fisik bila relevan. Ini membantu menjembatani antara requirement dan desain teknis.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="coding" class="section">
+          <h2>3. Standar Coding</h2>
+          <p>Aturan kode membantu tim agar kode konsisten, mudah dibaca, dan mudah dipelihara.</p>
+
+          <div class="mini" style="margin-top:10px">
+            <h4>Bahasa & Teknologi</h4>
+            <p class="muted">Frontend: HTML5, CSS3, JavaScript. Backend: PHP / Node.js. Database: MySQL / MariaDB.</p>
+          </div>
+
+          <div style="margin-top:12px" class="mini">
+            <h4>Konvensi Penamaan</h4>
+            <div class="muted pre">Variabel: camelCase
+Fungsi: camelCase
+Class: PascalCase
+File: huruf-kecil-dengan-tanda-hubung</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <h4>Struktur Folder (cont.)</h4>
+            <pre class="pre">/src
+  /controllers
+  /models
+  /views
+/public
+  /css
+  /js
+  /images
+/config
+/tests
+/docs
+</pre>
+          </div>
+
+        </section>
+
+        <section id="docs" class="section">
+          <h2>4. Standar Dokumentasi</h2>
+          <p>Dokumen wajib: SRS, SDSD, Arsitektur, Dokumentasi API (OpenAPI/Swagger), UAT, User Manual. Simpan versi di folder <code>/docs</code> dan gunakan penomoran versi.</p>
+
+          <div class="info-grid" style="margin-top:10px">
+            <div class="mini">
+              <h4>SRS</h4>
+              <p class="muted">Menjelaskan kebutuhan fungsional & non-fungsional.</p>
+            </div>
+            <div class="mini">
+              <h4>API Docs</h4>
+              <p class="muted">Gunakan OpenAPI/Swagger untuk endpoint publik/internal.</p>
+            </div>
+            <div class="mini">
+              <h4>Change Log</h4>
+              <p class="muted">Setiap perubahan fungsional wajib tercatat (CHANGELOG.md).</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="uiux" class="section">
+          <h2>5. Standar UI/UX</h2>
+          <p>Prioritaskan kesederhanaan, aksesibilitas, dan konsistensi untuk pasien dan admin.</p>
+          <div class="mini" style="margin-top:10px">
+            <h4>Prinsip</h4>
+            <p class="muted">Mobile-first, navigasi konsisten, label jelas, feedback tindakan (sukses/gagal).</p>
+          </div>
+          <div style="margin-top:10px" class="mini">
+            <h4>Styleguide singkat</h4>
+            <p class="muted">Font: Inter / Poppins • Primary: #0d6efd • Success: #198754 • Error: #dc3545</p>
+          </div>
+        </section>
+
+        <section id="security" class="section">
+          <h2>6. Standar Keamanan</h2>
+          <p>Keamanan adalah prioritas. Terapkan praktik terbaik (OWASP) untuk melindungi data pasien.</p>
+
+          <div class="info-grid" style="margin-top:10px">
+            <div class="mini">
+              <h4>Otentikasi</h4>
+              <p class="muted">Hash password pakai bcrypt; 2FA opsional untuk admin.</p>
+            </div>
+            <div class="mini">
+              <h4>Transport</h4>
+              <p class="muted">Gunakan HTTPS/TLS pada semua endpoint.</p>
+            </div>
+            <div class="mini">
+              <h4>Input Validation</h4>
+              <p class="muted">Validasi pada client & server; gunakan prepared statements untuk DB.</p>
+            </div>
+          </div>
+
+          <div style="margin-top:12px" class="mini">
+            <h4>Proteksi</h4>
+            <p class="muted">CSRF token, rate limiting, enkripsi data sensitif, dan audit log akses.</p>
+          </div>
+        </section>
+
+        <section id="git" class="section">
+          <h2>7. Version Control (Git)</h2>
+          <p>Semua kode harus berada di repository Git (mis. GitHub/GitLab). Ikuti alur branch sederhana.</p>
+
+          <div class="mini" style="margin-top:10px">
+            <h4>Branching</h4>
+            <pre class="pre">main        → produksi
+develop     → fitur stabil
+feature/*   → pengembangan fitur
+bugfix/*    → perbaikan bug</pre>
+          </div>
+
+          <div style="margin-top:10px" class="mini">
+            <h4>Commit message</h4>
+            <p class="muted">Gunakan konvensi: feat:, fix:, docs:, chore:, refactor:, test:</p>
+          </div>
+        </section>
+
+        <section id="testing" class="section">
+          <h2>8. Pengujian</h2>
+          <p>Pengujian wajib di setiap fase: unit, integration, system, security, dan UAT oleh pengguna klinik.</p>
+
+          <div class="info-grid" style="margin-top:10px">
+            <div class="mini">
+              <h4>Unit Test</h4>
+              <p class="muted">Tes fungsi kecil. Contoh: validasi tanggal, perhitungan slot.</p>
+            </div>
+            <div class="mini">
+              <h4>Integration Test</h4>
+              <p class="muted">Interaksi API—Database—Auth.</p>
+            </div>
+            <div class="mini">
+              <h4>Security Test</h4>
+              <p class="muted">Gunakan static analysis & penetration test (OWASP Top 10).</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="deploy" class="section">
+          <h2>9. Deployment</h2>
+          <p>Proses deployment: build → staging → testing → production. Backup database sebelum deploy.</p>
+          <div class="mini" style="margin-top:10px">
+            <h4>Rekomendasi</h4>
+            <p class="muted">Gunakan CI/CD (GitHub Actions/GitLab CI). Gunakan container (Docker) bila perlu.</p>
+          </div>
+        </section>
+
+        <section id="maintenance" class="section">
+          <h2>10. Pemeliharaan</h2>
+          <p>Aturan pemeliharaan dan SLA: perbaikan bug prioritas tinggi ≤ 48 jam; patch keamanan bulanan; dokumentasi diperbarui.</p>
+          <div class="mini" style="margin-top:10px">
+            <h4>Monitoring</h4>
+            <p class="muted">Gunakan monitoring uptime, logs, dan notifikasi incident.</p>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Contoh Snippet (Hashing Password)</h2>
+          <pre class="pre">// Node.js (bcrypt)
+const bcrypt = require('bcrypt');
+const saltRounds = 10;
+async function hashPassword(plain){
+  const hash = await bcrypt.hash(plain, saltRounds);
+  return hash;
+}
+</pre>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Navigation
+    const buttons = document.querySelectorAll('#tocNav button');
+    const sections = document.querySelectorAll('.content .section');
+    buttons.forEach(b=>b.addEventListener('click', ()=>{
+      document.querySelector('#tocNav button.active').classList.remove('active');
+      b.classList.add('active');
+      const t = document.getElementById(b.dataset.target);
+      t.scrollIntoView({behavior:'smooth', block:'start'});
+    }));
+
+    // Accordion
+    document.querySelectorAll('[data-acc]').forEach(h=>{
+      h.addEventListener('click', ()=>{
+        const id = h.dataset.acc;
+        const el = document.getElementById(id);
+        el.classList.toggle('hidden');
+      });
+    });
+
+    // Search (simple)
+    const search = document.getElementById('search');
+    search.addEventListener('input', ()=>{
+      const q = search.value.toLowerCase();
+      document.querySelectorAll('.content .section').forEach(s=>{
+        const text = s.innerText.toLowerCase();
+        s.style.display = text.includes(q) ? '' : 'none';
+      });
+    });
+
+    // Print
+    document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+
+    // Download HTML
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'SDSD_Sistem_Reservasi_Klinik_Online.html';
+      a.click(); URL.revokeObjectURL(url);
+    });
+
+  </script>
+</body>
+</html>

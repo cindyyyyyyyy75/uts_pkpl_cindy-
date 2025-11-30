@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Simulasi V&V — Sistem Reservasi Klinik Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#071423;
+    --card:#0f2630;
+    --muted:#93a6b0;
+    --accent:#23f690;
+    --accent2:#6ee7b7;
+    --glass: rgba(255,255,255,0.03);
+    --success: #6ef08a;
+    --danger: #ff6b6b;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{margin:0;background:linear-gradient(180deg,#02101a 0%, #071423 100%);color:#e6f7f1;min-height:100vh;padding:24px;}
+  .container{max-width:1080px;margin:0 auto;}
+  h1{color:var(--accent);margin:4px 0 8px;font-size:22px}
+  .subtitle{color:#ffffff;font-weight:500;margin-bottom:10px}
+  .desc{color:var(--muted);margin-bottom:18px;font-size:14px}
+
+  /* progress bar */
+  .progress{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:18px;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .step-dot{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+  }
+  .dot{
+    width:18px;height:18px;border-radius:999px;
+    border:2px solid rgba(110,231,183,0.5);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;
+    background:rgba(3,15,22,0.8);
+  }
+  .dot.active{background:var(--accent);border-color:var(--accent);color:#021012}
+  .divider{
+    flex:1;height:2px;
+    background:linear-gradient(90deg,rgba(110,231,183,0.1),rgba(110,231,183,0.4));
+  }
+
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:900px){ .grid{grid-template-columns:repeat(2,1fr);} }
+
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border:1px solid rgba(110,231,183,0.12);
+    padding:14px 14px 12px;border-radius:var(--radius);
+    box-shadow: 0 8px 25px rgba(2,10,15,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  .phase-title{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+  .phase-text h2{margin:0;font-size:15px;color:var(--accent2)}
+  .phase-text .goal{margin-top:3px;font-size:12px;color:#e6f7f1}
+  .phase-badge{
+    margin-left:auto;
+    text-align:right;
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  .phase-sub{color:var(--muted);font-size:12px;margin-bottom:8px}
+  .phase-sub strong{color:#e6f7f1}
+
+  .btn{background:transparent;border:1px solid rgba(110,231,183,0.22);padding:7px 11px;border-radius:8px;color:var(--accent2);cursor:pointer;margin-right:6px;font-size:12px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.primary{background:linear-gradient(90deg, rgba(35,246,144,0.12), rgba(110,231,183,0.05));border-color:var(--accent)}
+  .btn.danger{border-color:var(--danger);color:var(--danger)}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+
+  .hint{font-size:11px;color:var(--muted);margin-top:2px}
+
+  .log{
+    background:rgba(0,0,0,0.32);padding:10px;border-radius:10px;margin-top:6px;font-family:monospace;
+    font-size:12px;color:#cfeee1;max-height:180px;overflow:auto;border:1px solid rgba(255,255,255,0.04)
+  }
+  .status{display:inline-block;padding:5px 9px;border-radius:999px;font-weight:600;font-size:11px}
+  .status.ok{background:rgba(110,240,138,0.12);color:var(--success);border:1px solid rgba(110,240,138,0.18)}
+  .status.fail{background:rgba(255,107,107,0.08);color:var(--danger);border:1px solid rgba(255,107,107,0.16)}
+  .status.neutral{background:rgba(148,163,184,0.16);color:var(--muted);border:1px solid rgba(148,163,184,0.26)}
+
+  .controls{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}
+  .switch{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--muted)}
+  input[type=checkbox]{width:16px;height:16px}
+
+  .summary{margin-top:16px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);font-size:13px}
+  .summary ul{padding-left:18px;margin:6px 0}
+  .summary li{margin:4px 0;color:var(--muted)}
+
+  footer{margin-top:14px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Simulasi Verifikasi & Validasi</h1>
+    <div class="subtitle>Sistem Reservasi Klinik Online</div>
+    <div class="desc">
+      Tujuan simulasi ini adalah menunjukkan kapan aktivitas <strong>verifikasi</strong> dan <strong>validasi</strong> dilakukan di setiap fase pengembangan, serta apa yang ingin dicapai pada tiap fase.
+    </div>
+
+    <!-- progress overview -->
+    <div class="progress">
+      <div class="step-dot"><div class="dot active">1</div><span>Persyaratan</span></div>
+      <div class="divider"></div>
+      <div class="step-dot"><div class="dot active">2</div><span>Desain</span></div>
+      <div class="divider"></div>
+      <div class="step-dot"><div class="dot active">3</div><span>Implementasi</span></div>
+      <div class="divider"></div>
+      <div class="step-dot"><div class="dot active">4</div><span>Testing & UAT</span></div>
+      <div class="divider"></div>
+      <div class="step-dot"><div class="dot active">5</div><span>Deployment</span></div>
+    </div>
+
+    <div class="grid">
+      <!-- Requirement -->
+      <div class="card" id="phase-requirement">
+        <div class="phase-title">
+          <div class="phase-text">
+            <h2>1. Persyaratan & Analisis</h2>
+            <div class="goal">Tujuan: memastikan kebutuhan pasien & admin jelas, konsisten, dan bisa diuji.</div>
+          </div>
+          <div class="phase-badge">
+            <div>Ringkasan status</div>
+            <span id="req-status" class="status neutral">Belum dijalankan</span>
+          </div>
+        </div>
+        <div class="phase-sub">
+          <strong>Verifikasi:</strong> cek kelengkapan & konsistensi SRS, traceability ke use case. <br>
+          <strong>Validasi:</strong> konfirmasi kebutuhan dengan perwakilan pengguna (workshop/review).
+        </div>
+        <div class="row">
+          <button class="btn primary" onclick="runVerification('requirement')">Verifikasi (Dokumen)</button>
+          <button class="btn" onclick="runValidation('requirement')">Validasi (User Review)</button>
+        </div>
+        <div class="controls">
+          <label class="switch"><input type="checkbox" id="bug-requirement">Introduce Bug (kebutuhan rancu)</label>
+          <button class="btn danger" onclick="fixIssue('requirement')">Tandai Sudah Diperbaiki</button>
+        </div>
+        <div class="hint">Gunakan verifikasi dulu untuk mengecek dokumen, lalu validasi untuk memastikan kebutuhan mewakili dunia nyata.</div>
+        <div class="log" id="log-requirement">[Log kosong]</div>
+      </div>
+
+      <!-- Design -->
+      <div class="card" id="phase-design">
+        <div class="phase-title">
+          <div class="phase-text">
+            <h2>2. Desain</h2>
+            <div class="goal">Tujuan: memastikan arsitektur & UI mampu memenuhi kebutuhan yang disepakati.</div>
+          </div>
+          <div class="phase-badge">
+            <div>Ringkasan status</div>
+            <span id="design-status" class="status neutral">Belum dijalankan</span>
+          </div>
+        </div>
+        <div class="phase-sub">
+          <strong>Verifikasi:</strong> walkthrough arsitektur, threat modeling, konsistensi dengan SRS. <br>
+          <strong>Validasi:</strong> uji prototype UI dengan stakeholder (alur pilih jadwal, konfirmasi, dll.).
+        </div>
+        <div class="row">
+          <button class="btn primary" onclick="runVerification('design')">Verifikasi (Desain)</button>
+          <button class="btn" onclick="runValidation('design')">Validasi (Prototype)</button>
+        </div>
+        <div class="controls">
+          <label class="switch"><input type="checkbox" id="bug-design">Introduce Bug (alur rancu)</label>
+          <button class="btn danger" onclick="fixIssue('design')">Tandai Sudah Diperbaiki</button>
+        </div>
+        <div class="hint">Pada fase ini dicek apakah solusi yang dirancang masih sejalan dengan kebutuhan awal.</div>
+        <div class="log" id="log-design">[Log kosong]</div>
+      </div>
+
+      <!-- Implementation -->
+      <div class="card" id="phase-implementation">
+        <div class="phase-title">
+          <div class="phase-text">
+            <h2>3. Implementasi</h2>
+            <div class="goal">Tujuan: memastikan kode yang ditulis benar, rapi, dan memenuhi desain.</div>
+          </div>
+          <div class="phase-badge">
+            <div>Ringkasan status</div>
+            <span id="impl-status" class="status neutral">Belum dijalankan</span>
+          </div>
+        </div>
+        <div class="phase-sub">
+          <strong>Verifikasi:</strong> code review, static analysis, cek standar coding. <br>
+          <strong>Validasi:</strong> demo fitur utama sesuai acceptance criteria pasien & admin.
+        </div>
+        <div class="row">
+          <button class="btn primary" onclick="runVerification('implementation')">Verifikasi (Kode)</button>
+          <button class="btn" onclick="runValidation('implementation')">Validasi (Demo Fitur)</button>
+        </div>
+        <div class="controls">
+          <label class="switch"><input type="checkbox" id="bug-implementation">Introduce Bug (bug di kode)</label>
+          <button class="btn danger" onclick="fixIssue('implementation')">Tandai Sudah Diperbaiki</button>
+        </div>
+        <div class="hint">Verifikasi di sini fokus pada kualitas kode; validasi fokus pada perilaku aplikasi di mata pengguna.</div>
+        <div class="log" id="log-implementation">[Log kosong]</div>
+      </div>
+
+      <!-- Testing & UAT -->
+      <div class="card" id="phase-testing">
+        <div class="phase-title">
+          <div class="phase-text">
+            <h2>4. Testing & UAT</h2>
+            <div class="goal">Tujuan: memastikan sistem bekerja end‑to‑end sesuai skenario reservasi nyata.</div>
+          </div>
+          <div class="phase-badge">
+            <div>Ringkasan status</div>
+            <span id="test-status" class="status neutral">Belum dijalankan</span>
+          </div>
+        </div>
+        <div class="phase-sub">
+          <strong>Verifikasi:</strong> unit, integration, dan end‑to‑end test otomatis. <br>
+          <strong>Validasi:</strong> UAT alur pendaftaran → reservasi → konfirmasi dengan user klinik.
+        </div>
+        <div class="row">
+          <button class="btn primary" onclick="runVerification('testing')">Verifikasi (Test Teknis)</button>
+          <button class="btn" onclick="runValidation('testing')">Validasi (UAT)</button>
+        </div>
+        <div class="controls">
+          <label class="switch"><input type="checkbox" id="bug-testing">Introduce Bug (gagal skenario)</label>
+          <button class="btn danger" onclick="fixIssue('testing')">Tandai Sudah Diperbaiki</button>
+        </div>
+        <div class="hint">Di fase ini fokusnya pada perilaku sistem secara menyeluruh sebelum go‑live.</div>
+        <div class="log" id="log-testing">[Log kosong]</div>
+      </div>
+
+      <!-- Deployment -->
+      <div class="card" id="phase-deployment">
+        <div class="phase-title">
+          <div class="phase-text">
+            <h2>5. Deployment & Operasional</h2>
+            <div class="goal">Tujuan: memastikan sistem aman dijalankan di produksi dan siap dipelihara.</div>
+          </div>
+          <div class="phase-badge">
+            <div>Ringkasan status</div>
+            <span id="deploy-status" class="status neutral">Belum dijalankan</span>
+          </div>
+        </div>
+        <div class="phase-sub">
+          <strong>Verifikasi:</strong> release checklist, rollback plan, konfigurasi server. <br>
+          <strong>Validasi:</strong> monitoring SLA, uji backup & recovery, simulasi incident ringan.
+        </div>
+        <div class="row">
+          <button class="btn primary" onclick="runVerification('deployment')">Verifikasi (Sebelum Rilis)</button>
+          <button class="btn" onclick="runValidation('deployment')">Validasi (Simulasi Produksi)</button>
+        </div>
+        <div class="controls">
+          <label class="switch"><input type="checkbox" id="bug-deployment">Introduce Bug (gangguan produksi)</label>
+          <button class="btn danger" onclick="fixIssue('deployment')">Tandai Sudah Diperbaiki</button>
+        </div>
+        <div class="hint">Langkah terakhir untuk memastikan sistem layak dipakai pasien & staf secara berkelanjutan.</div>
+        <div class="log" id="log-deployment">[Log kosong]</div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <strong>Cara menggunakan simulasi:</strong>
+      <ul>
+        <li>Di setiap fase, klik <strong>Verifikasi</strong> untuk cek teknis (dokumen, desain, kode, test, konfigurasi).</li>
+        <li>Kemudian klik <strong>Validasi</strong> untuk melihat apakah sistem sudah cocok dengan cara kerja pengguna.</li>
+        <li>Aktifkan <em>Introduce Bug</em> untuk mensimulasikan kegagalan, lalu tekan <strong>Tandai Sudah Diperbaiki</strong> dan jalankan ulang.</li>
+      </ul>
+    </div>
+
+    <footer>
+      Simulasi ini membantu membedakan “apakah kita membangun produk dengan benar?” (verifikasi) dan “apakah kita membangun produk yang benar?” (validasi) di tiap fase pengembangan sistem reservasi klinik.
+    </footer>
+  </div>
+
+<script>
+  const phases = {
+    requirement:{logEl:null,statusEl:null,fixed:false},
+    design:{logEl:null,statusEl:null,fixed:false},
+    implementation:{logEl:null,statusEl:null,fixed:false},
+    testing:{logEl:null,statusEl:null,fixed:false},
+    deployment:{logEl:null,statusEl:null,fixed:false}
+  };
+
+  Object.keys(phases).forEach(k=>{
+    phases[k].logEl = document.getElementById('log-'+k);
+    phases[k].statusEl = document.getElementById(
+      k==='implementation' ? 'impl-status' :
+      k==='testing' ? 'test-status' :
+      k+'-status'
+    );
+    phases[k].logEl.textContent = "[Log kosong]\n";
+  });
+
+  function addLog(phase, text){
+    const el = phases[phase].logEl;
+    const time = new Date().toLocaleTimeString();
+    if(el.textContent.trim()==='[Log kosong]') el.textContent = '';
+    el.textContent += `[${time}] ${text}\n`;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function setStatus(phase, ok, text){
+    const el = phases[phase].statusEl;
+    el.textContent = text;
+    el.className = 'status ' + (ok===null ? 'neutral' : ok ? 'ok' : 'fail');
+  }
+
+  function hasBug(phase){
+    const cb = document.getElementById('bug-'+phase);
+    return cb && cb.checked;
+  }
+
+  function runVerification(phase){
+    addLog(phase, "▶ Verifikasi dimulai...");
+    setStatus(phase, false, "Running");
+    const shortSteps = {
+      requirement:[
+        "Cek kelengkapan & konsistensi SRS.",
+        "Cek traceability SRS → use case → test case."
+      ],
+      design:[
+        "Review arsitektur & alur utama.",
+        "Cek keselarasan desain dengan kebutuhan."
+      ],
+      implementation:[
+        "Code review & static analysis.",
+        "Cek kepatuhan standar coding."
+      ],
+      testing:[
+        "Jalankan unit & integration test.",
+        "Jalankan end‑to‑end test utama."
+      ],
+      deployment:[
+        "Cek release checklist & konfigurasi.",
+        "Review rollback & rencana pemulihan."
+      ]
+    };
+    (shortSteps[phase] || []).forEach((s,i)=> addLog(phase, `Step ${i+1}: ${s}`));
+
+    if(hasBug(phase) && !phases[phase].fixed){
+      addLog(phase, "⚠ Verifikasi menemukan issue teknis.");
+      setStatus(phase, false, "Failed");
+    } else {
+      addLog(phase, "✓ Semua pemeriksaan teknis lulus.");
+      setStatus(phase, true, "Passed");
+    }
+  }
+
+  function runValidation(phase){
+    addLog(phase, "▶ Validasi (simulasi pengguna) dimulai...");
+    setStatus(phase, false, "Running");
+    const scenarios = {
+      requirement:[
+        "Workshop: pengguna meninjau & menyetujui daftar kebutuhan.",
+        "Simulasi perubahan kebutuhan (misalnya permintaan reschedule)."
+      ],
+      design:[
+        "Pasien mencoba prototype pemilihan slot janji temu.",
+        "Staf klinik menilai kemudahan alur konfirmasi."
+      ],
+      implementation:[
+        "Demo: registrasi pasien, buat reservasi, admin konfirmasi.",
+        "Cek tiap acceptance criteria terpenuhi."
+      ],
+      testing:[
+        "UAT alur pendaftaran → reservasi → konfirmasi.",
+        "Cek error penting tidak muncul di jalur utama."
+      ],
+      deployment:[
+        "Dry‑run deploy ke lingkungan mirip produksi.",
+        "Simulasi insiden & uji pemulihan dari backup."
+      ]
+    };
+    (scenarios[phase] || []).forEach((s,i)=> addLog(phase, `Skenario ${i+1}: ${s}`));
+
+    if(hasBug(phase) && !phases[phase].fixed){
+      addLog(phase, "✗ VALIDASI GAGAL — dari sudut pandang user masih ada masalah.");
+      setStatus(phase, false, "Failed");
+    } else {
+      addLog(phase, "✓ VALIDASI LULUS — perilaku sistem sudah sesuai harapan pengguna.");
+      setStatus(phase, true, "Passed");
+    }
+  }
+
+  function fixIssue(phase){
+    phases[phase].fixed = true;
+    const cb = document.getElementById('bug-'+phase);
+    if(cb) cb.checked = false;
+    addLog(phase, "✔ Issue ditandai sudah diperbaiki. Ulangi verifikasi & validasi untuk memastikan.");
+    setStatus(phase, true, "Fixed");
+  }
+
+  window.runFullFlow = function(){
+    const order = ['requirement','design','implementation','testing','deployment'];
+    order.forEach(p=>{
+      runVerification(p);
+      runValidation(p);
+    });
+  };
+</script>
+</body>
+</html>
